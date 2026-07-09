@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ka kā wā · Website Build Brief · Uswa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@500;600;700;800&family=Open+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#211C15; --ink-soft:#5a5142; --ivory:#F4F0E4; --paper:#FBF9F2;
+  --blue:#2340B8; --blue-ink:#152a7a; --yellow:#E9B441; --red:#D81E34;
+  --green:#1B6B3A; --sky:#6FC5E8; --line:rgba(33,28,21,.14); --line-2:rgba(33,28,21,.08);
+  --shadow:0 1px 0 rgba(33,28,21,.05), 0 18px 40px -28px rgba(33,28,21,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:"Open Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:3px}
+h1,h2,h3,h4{margin:0;font-family:"Montserrat",sans-serif;line-height:1.15}
+p{margin:0 0 .85em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* Cacao motif */
+.cacao{display:inline-block;width:1em;height:1em;position:relative;vertical-align:-.12em}
+.cacao::before,.cacao::after{content:"";position:absolute;top:0;width:.72em;height:.72em;border-radius:50%;border:2px solid currentColor;top:.14em}
+.cacao::before{left:0}.cacao::after{left:.28em}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:40;background:rgba(244,240,228,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:62px}
+.mark{font-family:"Archivo Black",sans-serif;font-size:19px;letter-spacing:.01em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.mark .cacao{color:var(--blue);font-size:20px}
+.mark small{font-family:"Montserrat";font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);border-left:1px solid var(--line);padding-left:12px}
+.top .spacer{flex:1}
+.progress-mini{display:flex;align-items:center;gap:10px;font-family:"Montserrat";font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--ink-soft)}
+.ring{--p:0;width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%), var(--line-2) 0);display:grid;place-items:center}
+.ring i{width:26px;height:26px;border-radius:50%;background:var(--ivory);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--ink)}
+.btn{font-family:"Montserrat";font-weight:700;font-size:12.5px;letter-spacing:.03em;border:1px solid var(--ink);background:var(--ink);color:var(--ivory);padding:9px 15px;border-radius:999px;cursor:pointer;text-transform:uppercase}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Hero */
+.hero{padding:64px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:"Montserrat";font-weight:800;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--blue);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.hero h1{font-family:"Archivo Black";font-size:clamp(38px,6vw,74px);line-height:.98;letter-spacing:-.01em;max-width:16ch}
+.hero .lede{font-size:clamp(17px,2vw,20px);max-width:60ch;margin-top:22px;color:#3b3427}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:28px;font-family:"Montserrat";font-weight:600;font-size:13px;color:var(--ink-soft)}
+.meta-row b{color:var(--ink);font-weight:800}
+
+/* Layout */
+.shell{display:grid;grid-template-columns:262px 1fr;gap:44px;align-items:start;padding:38px 0 80px}
+nav.rail{position:sticky;top:78px}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:10px;font-family:"Montserrat";font-weight:600;font-size:13.5px;line-height:1.3}
+.rail li a:hover{background:var(--paper)}
+.rail li a.active{background:var(--ink);color:var(--ivory)}
+.rail li a.active .node{border-color:var(--ivory)}
+.node{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);margin-top:1px;position:relative}
+.rail li.done .node{background:var(--green);border-color:var(--green)}
+.rail li.done .node::after{content:"✓";position:absolute;inset:0;color:#fff;font-size:10px;line-height:12px;text-align:center;font-family:"Open Sans"}
+.rail .num{font-family:"Archivo Black";font-size:11px;opacity:.5;flex:none;width:16px;text-align:center}
+
+main{min-width:0}
+section.mod{padding:14px 0 30px;border-bottom:1px solid var(--line);margin-bottom:26px;scroll-margin-top:80px}
+.mod-head{display:flex;gap:16px;align-items:baseline;margin-bottom:6px}
+.mod-num{font-family:"Archivo Black";font-size:clamp(26px,4vw,40px);color:var(--blue);line-height:1}
+.mod h2{font-size:clamp(21px,3vw,27px);font-weight:800;letter-spacing:-.01em}
+.tagline{color:var(--ink-soft);font-size:14.5px;margin:2px 0 20px 0}
+h3.sub{font-family:"Montserrat";font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:26px 0 12px;display:flex;align-items:center;gap:9px}
+h3.sub .cacao{color:var(--blue);font-size:14px}
+
+/* Status pills */
+.pill{display:inline-block;font-family:"Montserrat";font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:5px;vertical-align:middle}
+.p-ready{background:rgba(27,107,58,.14);color:var(--green)}
+.p-hold{background:rgba(216,30,52,.12);color:var(--red)}
+.p-fiona{background:rgba(233,180,65,.2);color:#8a6410}
+.p-new{background:rgba(35,64,184,.12);color:var(--blue)}
+.p-kill{background:var(--ink);color:var(--ivory)}
+
+/* Cards & callouts */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);margin:14px 0}
+.callout{border-left:3px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+.callout.warn{border-color:var(--red)}
+.callout.warn b{color:var(--red)}
+.callout.safe{border-color:var(--green)}
+.callout h4{font-size:14.5px;font-weight:800;margin-bottom:5px}
+.callout p{font-size:14.5px;margin:0}
+
+/* task checklist */
+.check{list-style:none;margin:8px 0;padding:0}
+.check li{display:flex;gap:11px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line-2)}
+.check li:last-child{border-bottom:0}
+.check input[type=checkbox]{margin-top:3px;width:18px;height:18px;accent-color:var(--green);flex:none;cursor:pointer}
+.check label{font-size:14.5px;cursor:pointer}
+.check .who{font-family:"Montserrat";font-weight:800;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-left:6px;border:1px solid var(--line);color:var(--ink-soft)}
+
+/* prompt block */
+.prompt{background:var(--ink);color:#efe9dd;border-radius:12px;padding:16px 16px 14px;margin:12px 0;position:relative}
+.prompt .lbl{font-family:"Montserrat";font-weight:800;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow);margin-bottom:9px;display:block}
+.prompt pre{margin:0;white-space:pre-wrap;font-family:"Open Sans";font-size:13.5px;line-height:1.55;color:#efe9dd}
+.copy{position:absolute;top:12px;right:12px;font-family:"Montserrat";font-weight:700;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.1);color:#efe9dd;border:1px solid rgba(255,255,255,.22);padding:5px 9px;border-radius:6px;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.18)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font-family:"Montserrat";font-weight:700;font-size:12px;background:var(--ivory);border:1px solid var(--line);padding:6px 11px;border-radius:999px}
+.chip b{color:var(--blue)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.8px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Montserrat";font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* recipe */
+.recipe{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0;background:var(--paper)}
+.recipe summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-family:"Montserrat";font-weight:800;font-size:16px}
+.recipe summary::-webkit-details-marker{display:none}
+.recipe summary .tag{font-family:"Montserrat";font-weight:700;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;flex:none}
+.recipe[open] summary{border-bottom:1px solid var(--line);background:var(--ivory)}
+.recipe .body{padding:18px 22px}
+.recipe .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:26px}
+.recipe h5{font-family:"Montserrat";font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:0 0 8px}
+.recipe ul,.recipe ol{margin:0;padding-left:18px;font-size:14px}
+.recipe li{margin-bottom:5px}
+
+/* sign-off gate */
+.gate{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;margin:22px 0 6px;background:linear-gradient(0deg,var(--paper),var(--paper))}
+.gate.signed{border-color:var(--green);background:rgba(27,107,58,.06)}
+.gate .g-top{display:flex;align-items:center;gap:12px;font-family:"Montserrat";font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.gate .g-top .dot{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.gate.signed .g-top .dot{background:var(--green)}
+.gate .g-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.gate label.sg{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600;font-family:"Montserrat";cursor:pointer}
+.gate input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:pointer}
+.gate input[type=text]{font-family:"Open Sans";font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--ivory);color:var(--ink);width:150px}
+.gate .stamp{font-family:"Montserrat";font-weight:700;font-size:12px;color:var(--green)}
+.gate .crit{font-size:13px;color:var(--ink-soft);margin-top:8px}
+
+/* update panel */
+.panel{position:fixed;top:0;right:0;height:100%;width:min(400px,92vw);background:var(--paper);border-left:1px solid var(--line);box-shadow:-24px 0 60px -30px rgba(33,28,21,.5);transform:translateX(100%);transition:transform .28s ease;z-index:60;display:flex;flex-direction:column}
+.panel.open{transform:none}
+.panel header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.panel header h3{font-family:"Montserrat";font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.panel .close{background:none;border:0;font-size:22px;cursor:pointer;color:var(--ink);line-height:1}
+.panel .log{flex:1;overflow:auto;padding:14px 20px}
+.panel .entry{border-bottom:1px solid var(--line-2);padding:10px 0;font-size:13.5px}
+.panel .entry time{font-family:"Montserrat";font-weight:700;font-size:11px;color:var(--blue);display:block;margin-bottom:3px}
+.panel .add{padding:14px 20px;border-top:1px solid var(--line)}
+.panel textarea{width:100%;min-height:66px;font-family:"Open Sans";font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:9px;resize:vertical;background:var(--ivory);color:var(--ink)}
+.panel .add-row{display:flex;gap:8px;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(33,28,21,.35);opacity:0;pointer-events:none;transition:opacity .28s;z-index:55}
+.overlay.open{opacity:1;pointer-events:auto}
+
+.foot{padding:40px 0 70px;color:var(--ink-soft);font-size:13px;border-top:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0}
+.legend span{display:flex;align-items:center;gap:7px;font-size:12.5px;font-family:"Montserrat";font-weight:600}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;gap:0}
+  nav.rail{position:static;margin-bottom:20px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--paper);overflow:auto}
+  .rail ol{display:flex;gap:4px;min-width:max-content}
+  .rail li a{white-space:nowrap;font-size:12.5px}
+  .rail .num{display:none}
+  .recipe .grid{grid-template-columns:1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <a class="mark" href="#top"><span class="cacao"></span>Ka kā wā <small>Build Brief</small></a>
+    <div class="spacer"></div>
+    <div class="progress-mini" title="Modules signed off">
+      <span id="progText">0 / 10 signed</span>
+      <span class="ring" id="ring"><i id="ringPct">0%</i></span>
+    </div>
+    <button class="btn" id="openPanel">Updates</button>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow"><span class="cacao"></span>Antimony Studio &nbsp;·&nbsp; For Uswa &nbsp;·&nbsp; v1.1 · 9 July 2026</div>
+    <h1>Populate, test and ship the Ka kā wā site.</h1>
+    <p class="lede">This is your working brief. Move through the modules in order. Each one tells you what to build, the exact Claude prompts to run, the skill and framework to use, and the sign-off that closes it. Nothing goes live until its gate is green. Log anything that moves in Updates, top right.</p>
+    <div class="meta-row">
+      <span>Build: <b>Ka kā wā website (staging → launch)</b></span>
+      <span>Owner: <b>Uswa</b></span>
+      <span>Brand truth: <b>Fi (Marōtini)</b></span>
+      <span>AU / commercial sign-off: <b>Sam</b></span>
+    </div>
+    <div class="card" style="margin-top:26px">
+      <h4 style="font-family:'Montserrat';font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 8px">Updated 9 July, from Fi's feedback and the WIP call</h4>
+      <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.65">
+        <li><b>Events is going live</b>, not off launch. Confirmed on the WIP call: markets and tastings only, no self-hosted circles or ceremonies for now. Four dates are in, see Module 05.</li>
+        <li><b>Two recipes corrected.</b> The kumara cake had eggs in it and Fi wants it removed. The pots de crème is now a vegan chocolate mousse. Full rewritten set in Module 02.</li>
+        <li><b>Full journal copy now drafted</b> for all four articles, including 2 and 4, so Fi has something real to read and approve. See Module 03.</li>
+        <li><b>Ranga confirmed as its own page</b>, not folded into the glossary. This is the evolved name for Kuputaka Rongoā, now with an elemental (earth, air, fire, water) layer alongside the safety framework. See Module 04.</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="shell">
+
+  <nav class="rail" aria-label="Modules">
+    <ol id="railList">
+      <li data-for="m0"><a href="#m0"><span class="num">00</span><span class="node"></span>Read me first</a></li>
+      <li data-for="m1"><a href="#m1"><span class="num">01</span><span class="node"></span>Media &amp; PR</a></li>
+      <li data-for="m2"><a href="#m2"><span class="num">02</span><span class="node"></span>Recipes</a></li>
+      <li data-for="m3"><a href="#m3"><span class="num">03</span><span class="node"></span>Journal</a></li>
+      <li data-for="m4"><a href="#m4"><span class="num">04</span><span class="node"></span>Ranga / Rongoā</a></li>
+      <li data-for="m5"><a href="#m5"><span class="num">05</span><span class="node"></span>Launch Events</a></li>
+      <li data-for="m6"><a href="#m6"><span class="num">06</span><span class="node"></span>Website UAT</a></li>
+      <li data-for="m7"><a href="#m7"><span class="num">07</span><span class="node"></span>Performance UAT</a></li>
+      <li data-for="m8"><a href="#m8"><span class="num">08</span><span class="node"></span>Elevations</a></li>
+      <li data-for="m9"><a href="#m9"><span class="num">09</span><span class="node"></span>Sign-off &amp; handback</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+  <!-- MODULE 0 -->
+  <section class="mod" id="m0">
+    <div class="mod-head"><span class="mod-num">00</span><h2>Read me first</h2></div>
+    <p class="tagline">The non-negotiables. Get these wrong and every page inherits the error.</p>
+
+    <div class="callout warn">
+      <h4>The name is locked. It is a sentence, not a logo word.</h4>
+      <p><b>Ka kā wā</b>, three words, macrons on <b>kā</b> and <b>wā</b>, lowercase (only the opening K is capital, because it starts a sentence). Where macrons cannot render, it is <b>Ka kaa waa</b>, never "Kakawa" or "Kakāwā". Do not title-case it to "Ka Kā Wā" in headings. Confirmed by Fi.</p>
+    </div>
+
+    <h3 class="sub"><span class="cacao"></span>House rules for every page</h3>
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="h1"><label for="h1"><b>Register:</b> daily ritual, not ceremony. The brand does not make ceremonial cacao. Strip "ceremony", "hold space", "spiritual performance". Grounded premium craft, not wellness-retreat.</label></li>
+      <li><input type="checkbox" id="h2"><label for="h2"><b>Te reo:</b> no possessive or plural 's on any te reo word, including the brand name. "the Ka kā wā range", never "Ka kā wā's".</label></li>
+      <li><input type="checkbox" id="h3"><label for="h3"><b>No em dashes.</b> Anywhere. Use commas, full stops or restructure. This is a house standard.</label></li>
+      <li><input type="checkbox" id="h4"><label for="h4"><b>Language:</b> AU / NZ English. Macrons must survive the CMS, the fonts and any email or share preview.</label></li>
+      <li><input type="checkbox" id="h5"><label for="h5"><b>Health claims:</b> keep sensory and cultural. No therapeutic claims in brand voice, anywhere, especially the Rongoā page (Module 04).</label></li>
+    </ul>
+
+    <h3 class="sub"><span class="cacao"></span>How to work with Claude on this build</h3>
+    <p>You are the designer and editor. Claude is your production partner and second set of eyes. The pattern for every module is the same: <b>Claude drafts or checks, you make the call, the gate records the decision.</b> Set up once, then reuse:</p>
+    <div class="chips">
+      <span class="chip">Skill · <b>Projects</b></span>
+      <span class="chip">Skill · <b>Artifacts</b></span>
+      <span class="chip">Skill · <b>frontend-design</b></span>
+      <span class="chip">Skill · <b>Web search</b></span>
+      <span class="chip">Skill · <b>Analysis / code</b></span>
+      <span class="chip">Feature · <b>Projects memory</b></span>
+    </div>
+    <div class="prompt">
+      <span class="lbl">Prompt · Project setup (run once)</span>
+      <button class="copy">Copy</button>
+      <pre>You are my senior copy editor and front-end QA partner for the Ka kā wā website.
+
+House rules you enforce on every output, without me reminding you:
+1. Brand name is exactly "Ka kā wā", three words, macrons on kā and wā, lowercase, treated as a sentence. Fallback with no macrons: "Ka kaa waa". Never "Kakawa" or "Kakāwā".
+2. Register is "daily ritual", never "ceremony" or wellness-retreat language.
+3. No possessive or plural 's on any te reo word, including the brand name.
+4. No em dashes, ever.
+5. AU / NZ English.
+6. No therapeutic or health claims in brand voice.
+
+When I paste copy, first flag any breach of rules 1–6, then do the task. Ask before inventing any fact, price, date, award or product detail. Keep the tone premium craft, warm but not soft.</pre>
+    </div>
+
+    <div class="gate" data-gate="m0">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 00</span></div>
+      <p class="crit">Close when: name rule understood, house rules read, Claude project set up with the rules prompt.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m0">I have read and applied the foundations</label>
+        <input type="text" data-name="m0" placeholder="Signed (name)">
+        <span class="stamp" data-stamp="m0"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 1 -->
+  <section class="mod" id="m1">
+    <div class="mod-head"><span class="mod-num">01</span><h2>Media &amp; PR</h2> <span class="pill p-ready" style="margin-left:8px">Ready</span></div>
+    <p class="tagline">Copy is signed by Fi. Your job is to populate cleanly, cut the Awards block, and wire the three press cards plus the podcast.</p>
+
+    <h3 class="sub"><span class="cacao"></span>What to populate</h3>
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="p1a"><label for="p1a">Hero: <i>In the Words of Others</i> + intro line ending "the tikanga of cacao that sets it apart".</label></li>
+      <li><input type="checkbox" id="p1b">
+        <label for="p1b">Three featured press cards: <b>Saved by Cacao</b> (NZ Life &amp; Leisure), <b>Bean-to-Bar in Ōtepoti</b> (Dunedin Online), <b>The Power of the Cacao Plant</b> (OAR 105.4FM, Apr 2026, host Emma Hamilton). Link each to source.</label></li>
+      <li><input type="checkbox" id="p1c"><label for="p1c">Press CTA email set to <b>fi@kakawa.co.nz</b>.</label></li>
+      <li><input type="checkbox" id="p1d"><label for="p1d"><b>Cut the Awards &amp; Recognition block entirely.</b> No placeholders. Reinstate only when there is a real placing. <span class="who">Fi confirmed</span></label></li>
+      <li><input type="checkbox" id="p1e"><label for="p1e">Dunedin Stories podcast (Dec 2024): add to a Press Archive / Podcasts tab <b>and</b> brief a matching "as heard on" Instagram post.</label></li>
+    </ul>
+
+    <div class="callout"><h4>Why the Awards cut matters</h4><p>Placeholder award tiles on a premium site read as a credibility gap, not a promise. An honest page with three real features beats a padded one. This is a design win, not a loss.</p></div>
+
+    <h3 class="sub"><span class="cacao"></span>Run with Claude</h3>
+    <div class="prompt"><span class="lbl">Prompt · press card polish + safety check</span><button class="copy">Copy</button>
+      <pre>Here is the signed copy for the three Ka kā wā press cards: [paste].
+
+1. Confirm each card obeys the house rules.
+2. The OAR radio card must stay on what the interview covered and on regenerative food systems. Flag any wording that drifts into a health or therapeutic claim about cacao and rewrite it to stay sensory / lifestyle.
+3. Return final card copy plus a one-line alt-text suggestion for each card image.</pre></div>
+
+    <div class="gate" data-gate="m1">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 01</span></div>
+      <p class="crit">Close when: cards live in staging, links resolve, Awards block removed, podcast placed, IG post briefed.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m1">Media &amp; PR populated and checked</label>
+        <input type="text" data-name="m1" placeholder="Signed (name)"><span class="stamp" data-stamp="m1"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 2 -->
+  <section class="mod" id="m2">
+    <div class="mod-head"><span class="mod-num">02</span><h2>Recipes</h2> <span class="pill p-ready" style="margin-left:8px">Ready</span></div>
+    <p class="tagline">Fi asked to see the six recipes in full. They are below, using the confirmed SKUs. Populate as expandable cards, one hero image each.</p>
+
+    <div class="callout safe"><h4>SKU rulings, updated 9 July</h4><p>Morning Brew now runs on the <b>100%</b> bar, not 70%. Fi described the taste as "more medicinal bitter" in her own notes, reworded below to stay clear of therapeutic language while keeping the honesty of the flavour note. Granola finishes with the <b>70% Celtic Sea Salt + NZ Kelp</b> bar. Chilli and Bark stay on the plain <b>80%</b>. The cake and the pots de crème have both been replaced, see below.</p></div>
+
+    <div class="callout warn"><h4>Two recipes replaced this round</h4><p>The original kumara cake contained eggs. Fi flagged this directly and wants it gone. The Dark Chocolate Pots de Crème used egg yolks and dairy cream, so it is now a <b>Vegan Chocolate Mousse</b>. Both adapted below from a source technique and rewritten in Ka kā wā's own voice, not copied. Confirm final phrasing with Fi before scheduling.</p></div>
+
+    <details class="recipe"><summary><span>Kumara Cacao Cake</span><span class="tag">Desserts · Vegan · 75 min</span></summary>
+      <div class="body"><div class="grid">
+        <div><h5>Ingredients</h5><ul>
+          <li>220g kumara, roasted and mashed, cooled (split the mash in two: half for the cake, half for the icing)</li>
+          <li>360ml almond milk or other plant milk</li>
+          <li>120ml smooth almond or hazelnut butter</li>
+          <li>200g coconut sugar (or sugar of choice)</li>
+          <li>180g plain flour (or gluten-free blend)</li>
+          <li>75g cacao powder</li>
+          <li>1 tsp baking powder · half tsp baking soda · quarter tsp fine salt</li>
+          <li><b>Icing:</b> 100g Ka kā wā 70%, chopped, plus the reserved kumara mash and 3 tbsp maple</li>
+        </ul></div>
+        <div><h5>Method</h5><ol>
+          <li>Roast the kumara at 200°C until a knife slides through easily, then mash and cool.</li>
+          <li>Blend half the kumara mash with the almond milk until smooth, then whisk in the nut butter and sugar.</li>
+          <li>Sift in flour, cacao, baking powder, soda and salt. Fold gently until just combined, do not overmix.</li>
+          <li>Pour into a lined loaf tin and bake at 180°C for 55 to 60 min, until a skewer comes out clean. Cool completely before icing.</li>
+          <li>For the icing, melt the 70% and stir through the remaining hot kumara mash until glossy, then loosen with maple to a spreadable icing.</li>
+          <li>Ice the cooled cake. The kumara does the work of both fat and sweetener in the crumb, and the 70% carries all the flavour in the icing.</li>
+        </ol></div>
+      </div></div>
+      <p style="font-size:12px;color:var(--ink-soft);padding:0 22px 16px">Technique adapted from a sweet potato chocolate cake method, reworked with kumara and Ka kā wā 70% rather than reproduced. Source technique kept for internal reference only, do not publish that link on the live recipe card.</p>
+    </details>
+
+    <details class="recipe"><summary><span>The Morning Brew: Drinking Cacao</span><span class="tag">Drinks · 7 min</span></summary>
+      <div class="body"><div class="grid">
+        <div><h5>Ingredients</h5><ul>
+          <li>30g Ka kā wā 100%, finely chopped</li>
+          <li>200ml water, brought to a simmer</li>
+          <li>Optional: a pinch of salt or cinnamon, and sweetener to taste</li>
+        </ul></div>
+        <div><h5>Method</h5><ol>
+          <li>Pour the water into a small pot and bring to a simmer.</li>
+          <li>Finely chop the 100% and add it to the pot.</li>
+          <li>Whisk until smooth and glossy.</li>
+          <li>Sweeten if you like. Left unsweetened, it runs deep and intensely bitter, the full character of the 100% with nowhere to hide.</li>
+          <li>Sit with it for ten minutes before the day begins. That is the ritual.</li>
+        </ol></div>
+      </div></div>
+      <p style="font-size:12px;color:var(--ink-soft);padding:0 22px 16px">Fi's own note called this "more medicinal bitter". Reworded to "deep and intensely bitter" to keep the honesty of the flavour without brand-voice language that reads as a health claim. Flag to Fi for approval.</p>
+    </details>
+
+    <details class="recipe"><summary><span>Pacific Dark Chocolate Chilli</span><span class="tag">Savoury · Vegan option · 1 hr</span></summary>
+      <div class="body"><div class="grid">
+        <div><h5>Ingredients</h5><ul>
+          <li>1 onion, 2 cloves garlic</li>
+          <li>2 tins beans, for a vegan pot, or 500g beef mince</li>
+          <li>1 tbsp cumin · 1 tbsp smoked paprika · 1 tsp oregano</li>
+          <li>400g tinned tomatoes</li>
+          <li>400g kidney beans, soaked overnight and cooked, or 1 tin</li>
+          <li>Any vegetables you like, diced: kumara, potato, carrot, pumpkin, parsnip</li>
+          <li>Chopped greens to finish: spinach, silverbeet or kale</li>
+          <li>25g Ka kā wā 80% (plain), grated, to finish</li>
+          <li>Salt to taste</li>
+        </ul></div>
+        <div><h5>Method</h5><ol>
+          <li>Soften onion and garlic, add spices for one minute.</li>
+          <li>Add the beans for a vegan pot, or brown the mince.</li>
+          <li>Add tomatoes, kidney beans and any diced vegetables, holding the greens back. Simmer 40 min.</li>
+          <li>Stir the greens through ten minutes before taking off the heat.</li>
+          <li>Off the heat, stir the grated 80% through. It is a finishing agent, not a sweetener. Earthy and deep, not sweet.</li>
+        </ol></div>
+      </div></div>
+    </details>
+
+    <details class="recipe"><summary><span>Cacao Nib &amp; Coconut Granola</span><span class="tag">Breakfast · 35 min</span></summary>
+      <div class="body"><div class="grid">
+        <div><h5>Ingredients</h5><ul>
+          <li>200g rolled oats or buckwheat groats</li>
+          <li>50g coconut flakes</li>
+          <li>60g mixed nuts, chopped · 2 tbsp seeds</li>
+          <li>3 tbsp maple · 2 tbsp coconut oil, melted</li>
+          <li>30g cacao nibs, or a handful of Ka kā wā Roasted Cacao Snack Beans, crushed</li>
+          <li>30g Ka kā wā 70% Celtic Sea Salt + NZ Kelp, grated, to finish</li>
+        </ul></div>
+        <div><h5>Method</h5><ol>
+          <li>Toss oats or buckwheat groats, coconut, nuts and seeds with maple and coconut oil.</li>
+          <li>Bake at 160°C for 20 to 25 min, stirring once, until golden.</li>
+          <li>Cool, then fold through the nibs or crushed snack beans and the grated Kelp bar. The salt and kelp give it a savoury edge that earns the morning.</li>
+        </ol></div>
+        <div style="grid-column:1/-1"><h5>To eat</h5><p style="font-size:14px;margin:0">Add granola to a bowl with your choice of mylk (coconut, hemp or oat). Can be soaked overnight for a more activated breakfast. Top with coconut yoghurt, fruit and berries, and a sprinkle of cacao nibs and hemp hearts.</p></div>
+      </div></div>
+    </details>
+
+    <details class="recipe"><summary><span>Vegan Chocolate Mousse</span><span class="tag">Desserts · Vegan · 45 min plus chilling</span></summary>
+      <div class="body"><div class="grid">
+        <div><h5>Ingredients</h5><ul>
+          <li>120g Ka kā wā 70%, chopped</li>
+          <li>Half cup aquafaba (the liquid from a tin of chickpeas)</li>
+          <li>2 tbsp maple syrup or sugar</li>
+          <li>Fresh berries, to serve, optional</li>
+        </ul></div>
+        <div><h5>Method</h5><ol>
+          <li>Melt the 70% gently over a low bain-marie, or in short bursts in the microwave, stirring between each. Cool for 5 min.</li>
+          <li>While it cools, whisk the aquafaba to soft peaks, three to four minutes with an electric mixer.</li>
+          <li>Beat in the maple syrup or sugar.</li>
+          <li>Fold a third of the whisked aquafaba into the melted 70% to loosen it, then gently fold through the rest.</li>
+          <li>Divide between four small glasses or ramekins and chill at least 30 min to set. Serve with berries.</li>
+        </ol></div>
+      </div></div>
+      <p style="font-size:12px;color:var(--ink-soft);padding:0 22px 16px">Replaces the previous Dark Chocolate Pots de Crème, which used egg yolks and dairy cream. Technique adapted from an aquafaba chocolate mousse method, reworked with Ka kā wā 70%. Source technique kept for internal reference only, do not publish that link on the live recipe card.</p>
+    </details>
+
+    <details class="recipe"><summary><span>Miso &amp; Tahini Chocolate Bark</span><span class="tag">Snacks · 30 min</span></summary>
+      <div class="body"><div class="grid">
+        <div><h5>Ingredients</h5><ul>
+          <li>200g Ka kā wā 80% (plain), melted</li>
+          <li>1 tbsp white miso · 2 tbsp tahini</li>
+          <li>Sesame seeds and cacao nibs, to top</li>
+        </ul></div>
+        <div><h5>Method</h5><ol>
+          <li>Melt the 80% gently and spread onto a lined tray.</li>
+          <li>Whisk miso into tahini, dot over the chocolate and swirl.</li>
+          <li>Scatter sesame and nibs, set in the fridge, snap into shards. Three minutes of work. The umami makes it genuinely surprising.</li>
+        </ol></div>
+      </div></div>
+      <p style="font-size:12px;color:var(--green);padding:0 22px 16px">Fi confirmed: looks good as is, no changes needed.</p>
+    </details>
+
+    <h3 class="sub"><span class="cacao"></span>Run with Claude</h3>
+    <div class="prompt"><span class="lbl">Prompt · recipe card build</span><button class="copy">Copy</button>
+      <pre>Turn each of these six Ka kā wā recipes into a structured recipe card: title, category, time, ingredient list, numbered method, and a one-line sensory intro. Keep AU / NZ English, metric units, no em dashes, and reference bars only by name and cacao percentage (never invent an ingredient list). Where a recipe is adapted from an external source, keep the method in our own words and do not publish the source link on the live card. Then give me: (a) schema.org Recipe JSON-LD for each, and (b) a short alt text for each hero image.</pre></div>
+
+    <div class="gate" data-gate="m2">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 02</span></div>
+      <p class="crit">Close when: six cards built with the corrected cake and mousse, SKUs correct (100% brew, 80% plain, 70% Kelp), Fi has reviewed the "medicinal bitter" rewording, JSON-LD added.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m2">Recipes populated and Fi has reviewed</label>
+        <input type="text" data-name="m2" placeholder="Signed (name)"><span class="stamp" data-stamp="m2"></span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- MODULE 3 -->
+  <section class="mod" id="m3">
+    <div class="mod-head"><span class="mod-num">03</span><h2>Journal</h2></div>
+    <p class="tagline">Full copy now drafted for all four articles, so there is something real for Fi to read. Articles 2 and 4 still need her sign-off before they schedule, everything else is ready to populate.</p>
+
+    <div class="callout"><h4>Where does Fi read these?</h4><p>Right here. The full text for all four articles sits below in this brief, which you can share as a link or export as a PDF for her. Once she has read and approved 2 and 4, tick the checklist item and update the table status. Do not build a separate review doc, this is now the single source of truth for journal copy pending CMS entry.</p></div>
+
+    <table>
+      <thead><tr><th>Article</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · From Bean to Bar</b></td><td><span class="pill p-ready">Ready</span></td><td>Populate. Vanuatu confirmed: beans are the roasted snack bean now, more products in about two months. Keep that framing.</td></tr>
+        <tr><td><b>2 · Founder Note</b> (Fi's voice)</td><td><span class="pill p-fiona">Needs Fi</span></td><td>Full draft below. Fi reads and edits into her own voice before approval. Do not publish until she signs.</td></tr>
+        <tr><td><b>3 · Pacific Cacao Origins</b></td><td><span class="pill p-ready">Ready</span></td><td>Populate. Vanuatu products confirmed present.</td></tr>
+        <tr><td><b>4 · The Art of Slowing Down</b></td><td><span class="pill p-fiona">Needs Fi</span></td><td>Full draft below, rewritten from ceremony to daily ritual. Fi confirms it holds up, or flags what to cut.</td></tr>
+      </tbody>
+    </table>
+
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="j1"><label for="j1">Publish schedule confirmed: one article per week over four weeks, each with a matching Instagram post.</label></li>
+      <li><input type="checkbox" id="j2"><label for="j2">Articles 2 and 4 flagged "draft, do not schedule" in the CMS until Fi signs.</label></li>
+      <li><input type="checkbox" id="j3"><label for="j3">Category "Ritual &amp; Practice" used, not "Ritual &amp; Ceremony".</label></li>
+      <li><input type="checkbox" id="j4"><label for="j4">Fi has read all four full drafts below and either approved or marked up 2 and 4.</label></li>
+    </ul>
+
+    <h3 class="sub"><span class="cacao"></span>Article 1 · From Bean to Bar: How Ka kā wā Cacao Becomes Chocolate</h3>
+    <div class="card">
+      <p style="font-size:14.5px">Most chocolate hides its origins. Ka kā wā starts with them.</p>
+      <p style="font-size:14.5px">Every bar begins as cacao pods grown across Papua New Guinea, the Solomon Islands and Vanuatu, three Pacific origins chosen for what they bring to the finished flavour rather than convenience or price. The beans are fermented and dried at origin, then shipped to Ōtepoti, where the real transformation begins.</p>
+      <p style="font-size:14.5px">Roasting is where the bean starts to smell like chocolate for the first time. Too light and the flavour stays raw and thin, too dark and the origin character burns away. Each batch is roasted to bring out what that particular origin does best, rather than to a single house style.</p>
+      <p style="font-size:14.5px">From there the beans are cracked and winnowed to separate the nib from the husk, then ground slowly over days until the particles are fine enough to feel smooth on the tongue. This is where cacao becomes chocolate in the truest sense, not through additives, but through time and friction.</p>
+      <p style="font-size:14.5px">Tempering brings the chocolate to its final form, the snap and shine of a well-made bar. Then it is moulded, wrapped and sent out into the world as a 115g bar, or as our Roasted Cacao Snack Beans, one of the newest additions from the Vanuatu line.</p>
+      <p style="font-size:14.5px">Every step shapes what you taste. That is the whole premise of single-origin, and the whole reason Ka kā wā starts with the bean rather than hiding behind it.</p>
+    </div>
+
+    <h3 class="sub"><span class="cacao"></span>Article 2 · Why I Started with a Cup of Cacao and Ended Up Making Chocolate</h3>
+    <div class="callout warn"><h4>Draft, not final</h4><p>Written from confirmed public facts only: the NZ Life &amp; Leisure feature traces a path from personal transformation to Pacific bean-to-bar, and the OAR interview notes Marōtini's own experience with cacao led her toward advocacy for regenerative food systems. Anything more specific than that is bracketed for Fi to fill in or rewrite entirely in her own voice. This is a starting point, not a finished founder note.</p></div>
+    <div class="card">
+      <p style="font-size:14.5px">I did not set out to start a chocolate company. I started with a cup of cacao, made the way it has been made for generations, and [a specific moment or turning point Fi can describe: what she was going through, where she was, what changed]. That is the honest version of how Ka kā wā began.</p>
+      <p style="font-size:14.5px">The daily ritual came first. Long before there was a bar, a brand or a bean-to-bar process, there was the simple act of sitting with a cup of cacao and paying attention. [Fi to describe what this looked like in practice, and what it gave her.]</p>
+      <p style="font-size:14.5px">From there, the questions started. Where did this cacao come from. Who grew it. What would it mean to make chocolate that kept faith with that daily ritual instead of stripping it out for shelf life and convenience. Pacific provenance was not a marketing decision, it was the only honest answer to those questions.</p>
+      <p style="font-size:14.5px">[Fi to add: the practical turning point from drinking cacao to making chocolate, any people who mattered along the way, and how Ōtepoti shaped the business.]</p>
+      <p style="font-size:14.5px">Ka kā wā is not really about chocolate. It is about what happens when you slow down enough to notice what you are eating, and where it came from. The chocolate is just the form that took.</p>
+    </div>
+
+    <h3 class="sub"><span class="cacao"></span>Article 3 · Pacific Cacao: What PNG and the Solomon Islands Taste Like</h3>
+    <div class="card">
+      <p style="font-size:14.5px">Single-origin means the flavour has a location. Here is what grows in Papua New Guinea and the Solomon Islands, and what it means for the chocolate you are eating.</p>
+      <p style="font-size:14.5px">Papua New Guinea cacao tends to carry bright, fruity notes, often with a lift of red fruit or citrus that comes through even after roasting. It is cacao with real acidity and lift, the kind that makes a dark bar taste alive rather than simply bitter.</p>
+      <p style="font-size:14.5px">Solomon Islands cacao runs deeper and earthier, with a rounder, more chocolatey base note and less of the sharp top notes. Where PNG cacao announces itself, Solomon Islands cacao settles in, which is part of why the two origins work so well as a contrast across the range.</p>
+      <p style="font-size:14.5px">Vanuatu is the newest addition to the Ka kā wā origin story. Right now that means our Roasted Cacao Snack Beans, a simple, honest way to taste the bean close to its raw character. More Vanuatu products are coming in the next couple of months, and this article will be updated as that range grows.</p>
+      <p style="font-size:14.5px">Tasting across origins is the fastest way to understand what single-origin actually means. It is not a marketing term, it is a flavour you can put in your mouth and compare.</p>
+    </div>
+
+    <h3 class="sub"><span class="cacao"></span>Article 4 · The Art of Slowing Down: Why Ritual Changes How You Taste</h3>
+    <div class="card">
+      <p style="font-size:14.5px">Daily ritual is not spiritual performance. It is an act of attention.</p>
+      <p style="font-size:14.5px">Most of us eat chocolate the way we eat most things now, quickly, half noticed, gone before we have really tasted it. The daily ritual at the heart of Ka kā wā is the opposite of that. It is the decision to slow down long enough to actually taste what is in front of you.</p>
+      <p style="font-size:14.5px">In practice that can be as simple as breaking off one square, letting it sit before you chew, noticing where the flavour lands first and where it goes. It can be a morning brew, made slowly, sat with for a few quiet minutes before the day takes over. There is no ceremony required, no special setting, just attention.</p>
+      <p style="font-size:14.5px">This matters more with single-origin cacao than with most chocolate, because there is more there to notice. The bright acidity of a PNG bean, the deep roundness of a Solomon Islands bean, the raw simplicity of a roasted Vanuatu snack bean, none of that comes through if you are not paying attention in the first place.</p>
+      <p style="font-size:14.5px">So the ritual is not decoration on top of the chocolate. It is the thing that lets you actually taste it. Slow down, and the chocolate does the rest.</p>
+    </div>
+
+    <div class="prompt"><span class="lbl">Prompt · final polish pass on all four articles</span><button class="copy">Copy</button>
+      <pre>Here are four Ka kā wā journal article drafts [paste all four]. Check each against house rules: daily ritual not ceremony, no possessive or plural 's on te reo words, no em dashes, no therapeutic or health claims, AU / NZ English. For Article 2, list every bracketed placeholder that still needs Fi's input, as a simple checklist she can work through. Flag anything in Article 4 that still reads as ceremony language rather than daily ritual.</pre></div>
+
+    <div class="gate" data-gate="m3">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 03</span></div>
+      <p class="crit">Close when: Articles 1 and 3 populated and scheduled; Fi has read 2 and 4 in full below and either approved or returned edits; schedule set.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m3">Journal populated, Fi has reviewed all four</label>
+        <input type="text" data-name="m3" placeholder="Signed (name)"><span class="stamp" data-stamp="m3"></span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- MODULE 4 -->
+  <section class="mod" id="m4">
+    <div class="mod-head"><span class="mod-num">04</span><h2>Kuputaka Rongoā / Ranga</h2> <span class="pill p-new" style="margin-left:8px">New page</span> <span class="pill p-hold" style="margin-left:6px">Highest risk</span></div>
+    <p class="tagline">A new, standing page. Confirmed on the WIP call as its own page, not folded into the glossary. Fi's rationale is consumer safety, and she has flagged the therapeutic-claims risk herself. The source content still is not safe to publish as written.</p>
+
+    <div class="callout warn">
+      <h4>Naming: confirm with Fi before you build</h4>
+      <p>Fi refers to this page as <b>Ranga</b> on the most recent call, described as an ingredients breakdown and spiritual reference. Earlier written feedback called it <b>Kuputaka Rongoā</b>. Treat these as the same evolving page unless Fi says otherwise. Lock the final page name and URL with her before Uswa builds navigation and CMS structure around it.</p>
+    </div>
+
+    <div class="callout warn">
+      <h4>Read this before you build anything</h4>
+      <p>The source doc is full of therapeutic claims: "treats colds", "analgesic", "aphrodisiac", "local anaesthetic effects", "relieves pain". <b>None of that can appear in Ka kā wā's voice</b> under the Australia New Zealand Food Standards Code. Fi has flagged this risk herself unprompted, on the call: she wants customers fully informed, but knows to be careful around therapeutic claims. That instinct is correct and should be built on, not overridden. The page has to invert: lead with traditional-knowledge framing and safety, and strip the treatment claims. Final wording is a regulatory item, not a design preference. Route it to Sam for a food-standards check before publish.</p>
+    </div>
+
+    <h3 class="sub"><span class="cacao"></span>The safe entry template, now with the elemental layer</h3>
+    <p>Every plant uses the same structure. Fi has added a spiritual / elemental dimension (earth, air, fire, water) that sits alongside cultural significance, not instead of the safety framework. Notice what leads and what is removed.</p>
+    <table>
+      <thead><tr><th>Field</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Name</td><td>Te reo name + botanical name in italics.</td></tr>
+        <tr><td>Cultural significance</td><td>Wairua, whakapapa, traditional context. Framed as knowledge and provenance: "In rongoā Māori, kawakawa has traditionally been associated with…"</td></tr>
+        <tr><td>Elemental profile</td><td>New field, per Fi. Earth, air, fire or water association, drawn from her source material. Descriptive and cultural, not a health claim.</td></tr>
+        <tr><td>Traditional use</td><td>Historical, attributed, past-tense. "Has traditionally been used for…" Never "treats" or "cures" in brand voice.</td></tr>
+        <tr><td><b>Safety &amp; care</b></td><td><b>Foregrounded, not buried.</b> Interactions, pregnancy and lactation cautions, allergy. This is the reason the page exists.</td></tr>
+        <tr><td>Disclaimer</td><td>Standard block on every entry and page (below).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn"><h4>Mandatory safety content pulled from Fi's source</h4>
+      <p><b>Kawakawa:</b> a natural blood thinner and stimulant. Care required alongside warfarin, aspirin and mental-health medications. Some people are allergic.<br>
+      <b>Horopito:</b> not recommended during pregnancy or lactation.<br>
+      These must appear prominently on each entry. They are the safety spine of the page, and outrank the elemental content in visual hierarchy.</p></div>
+
+    <div class="callout"><h4>Standard disclaimer (every page and entry)</h4>
+      <p>"This information shares traditional rongoā Māori knowledge for cultural and educational purposes. It is not medical advice and is not intended to diagnose, treat or cure any condition. Kōrero with a qualified health professional before use, especially if you are pregnant, breastfeeding, or taking medication."</p></div>
+
+    <h3 class="sub"><span class="cacao"></span>Worked examples, populated to the safe template</h3>
+    <div class="card">
+      <h4 style="font-family:'Montserrat';font-weight:800">Kawakawa <span style="font-weight:500;font-style:italic;color:var(--ink-soft)">Piper excelsum</span></h4>
+      <p style="font-size:14.5px"><b>Cultural significance.</b> The heart-shaped leaf is a symbol of courage and fortitude. In tikanga, kawakawa carries meaning in mourning and in rites that mark change. It is one of the most recognised plants in rongoā Māori.</p>
+      <p style="font-size:14.5px"><b>Elemental profile.</b> [Fi to confirm from her source: earth, air, fire or water association for kawakawa.]</p>
+      <p style="font-size:14.5px"><b>Traditional use.</b> Kawakawa has traditionally been used across skin and digestive care, and as a warming, peppery plant rich in minerals. It sits at the heart of many rongoā preparations.</p>
+      <p style="font-size:14.5px;color:var(--red)"><b>Safety &amp; care.</b> Kawakawa acts as a natural blood thinner and stimulant. Take care if you use warfarin, aspirin or mental-health medication, and seek advice first. Some people are allergic. Not for use in pregnancy without professional guidance.</p>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Montserrat';font-weight:800">Horopito <span style="font-weight:500;font-style:italic;color:var(--ink-soft)">Pseudowintera colorata</span></h4>
+      <p style="font-size:14.5px"><b>Cultural significance.</b> An ancient shrub of the forest edge, its red-tinged, peppery leaves are woven through rongoā tradition and story.</p>
+      <p style="font-size:14.5px"><b>Elemental profile.</b> [Fi to confirm from her source: earth, air, fire or water association for horopito.]</p>
+      <p style="font-size:14.5px"><b>Traditional use.</b> Horopito has traditionally been used in skin and stomach preparations, valued for its fiery taste and its place in rongoā practice.</p>
+      <p style="font-size:14.5px;color:var(--red)"><b>Safety &amp; care.</b> Not recommended during pregnancy or lactation. Seek advice from a qualified health professional before use.</p>
+    </div>
+    <p style="font-size:13.5px;color:var(--ink-soft)">To come from Fi's source, same template: <b>saffron</b>, <b>mānuka</b>, <b>kūmara tipu + powder</b>. Build the page so entries can be added over time, each plant its own page as Fi described on the call.</p>
+
+    <h3 class="sub"><span class="cacao"></span>Run with Claude</h3>
+    <div class="chips"><span class="chip">Skill · <b>Web search</b> (verify safety facts)</span><span class="chip">Framework · <b>Claims scrub</b></span></div>
+    <div class="prompt"><span class="lbl">Prompt · therapeutic-claims scrub, with elemental layer</span><button class="copy">Copy</button>
+      <pre>Here is source content on a rongoā plant [paste one plant], including its elemental (earth / air / fire / water) association. It contains therapeutic claims that cannot appear on a food brand's website under the Australia New Zealand Food Standards Code.
+
+Rewrite it into this template, in Ka kā wā's voice:
+- Name (te reo + botanical, italics)
+- Cultural significance (wairua, whakapapa, tradition, framed as knowledge not benefit)
+- Elemental profile (earth / air / fire / water, descriptive and cultural, not a health claim)
+- Traditional use (past tense, attributed as traditional, never "treats/cures/relieves")
+- Safety & care (foreground interactions, pregnancy/lactation, allergy)
+
+Rules: no health, medicinal or therapeutic claim in brand voice; no "analgesic/aphrodisiac/anti-fungal/cures"; keep cultural, elemental and safety content. Then list separately every claim you removed and why, so a regulator reviewer can see the before/after.</pre></div>
+
+    <div class="gate" data-gate="m4">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 04</span></div>
+      <p class="crit">Close when: page name locked with Fi, all entries built to template including elemental field, safety foregrounded, disclaimer on every entry, and <b>Sam has run the food-standards check</b>. Two signatures required.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m4">Built to template, claims scrubbed, Sam cleared for compliance</label>
+        <input type="text" data-name="m4" placeholder="Signed (name)"><span class="stamp" data-stamp="m4"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 5 -->
+  <section class="mod" id="m5">
+    <div class="mod-head"><span class="mod-num">05</span><h2>Launch Events</h2> <span class="pill p-ready" style="margin-left:8px">Live: markets only</span></div>
+    <p class="tagline">Confirmed on the WIP call: the events page goes live now, but exclusively features external markets and tastings. No self-hosted circles, ceremonies or sessions until Fi has capacity, expected after her Melbourne move.</p>
+
+    <div class="callout safe"><h4>Content strategy, confirmed decision</h4><p>Events page content strategy: the website events page will exclusively feature upcoming external markets and tastings, omitting self-hosted events for the time being. This replaces every previous self-hosted listing (community cacao circles, guided ceremonies, morning sessions). Park that copy in the CMS as draft, do not publish it.</p></div>
+
+    <h3 class="sub"><span class="cacao"></span>Confirmed markets to populate</h3>
+    <table>
+      <thead><tr><th>Date</th><th>Event</th><th>Location</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>Fri 7 Aug</td><td><b>Winter Warmer Market</b></td><td>Tūhura Otago Museum, Dunedin</td><td>6pm to 9pm</td></tr>
+        <tr><td>Sun 23 Aug</td><td><b>Hello Spring Market</b></td><td>Cross Recreation Centre, Glasgow St, Balclutha</td><td>10am to 2pm</td></tr>
+        <tr><td>Sat 12 Sep</td><td><b>Spirit Expo</b></td><td>South Dunedin Community Hall</td><td>10am to 4pm</td></tr>
+        <tr><td>Sun 27 Sep</td><td><b>Ōtautahi Made</b></td><td>Christchurch <span class="pill p-fiona">Not locked in</span></td><td>TBC, application pending</td></tr>
+      </tbody>
+    </table>
+
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="ev1"><label for="ev1">Four market listings populated with date, venue, time. Link the Hello Spring Market to the Cross Recreation Centre registration page.</label></li>
+      <li><input type="checkbox" id="ev2"><label for="ev2">Ōtautahi Made held as "pending confirmation" until Fi's application clears. Do not present as locked.</label></li>
+      <li><input type="checkbox" id="ev3"><label for="ev3">Self-hosted event copy from the earlier draft removed from the live page and parked in the CMS as draft.</label></li>
+      <li><input type="checkbox" id="ev4"><label for="ev4">Page intro rewritten to "upcoming markets and tastings", not "gather in community" or ceremony language.</label></li>
+      <li><input type="checkbox" id="ev5"><label for="ev5">Terra Madre Brunswick fortnightly tastings: confirm with Sam whether to list as a recurring Melbourne entry, since he is currently running these but no fixed dates were supplied by Fi. <span class="who">Sam</span></label></li>
+      <li><input type="checkbox" id="ev6"><label for="ev6">Matariki event copy: still pending from Fi (her own next step from the WIP call). Do not build until she sends the event perspective info.</label></li>
+    </ul>
+
+    <div class="prompt"><span class="lbl">Prompt · events page rebuild</span><button class="copy">Copy</button>
+      <pre>Rebuild the Ka kā wā events page around this confirmed list of external markets only [paste table]. Write a short intro (2 to 3 sentences) framed around "out and about", not ceremony or self-hosted gatherings. For each event, write one or two sentences that would make someone want to visit the stall, staying factual: no invented product details, no claims about what will be available unless I confirm. Flag the Ōtautahi Made listing clearly as pending. No em dashes, no possessive 's on te reo words.</pre></div>
+
+    <div class="gate" data-gate="m5">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 05</span></div>
+      <p class="crit">Close when: four markets live, Ōtautahi Made marked pending, self-hosted copy parked not published, Terra Madre decision made with Sam.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m5">Events page live with confirmed markets only</label>
+        <input type="text" data-name="m5" placeholder="Signed (name)"><span class="stamp" data-stamp="m5"></span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- MODULE 6 -->
+  <section class="mod" id="m6">
+    <div class="mod-head"><span class="mod-num">06</span><h2>Website UAT</h2></div>
+    <p class="tagline">Functional, content and accessibility acceptance testing across the whole site before it goes near launch.</p>
+
+    <h3 class="sub"><span class="cacao"></span>Framework · functional + content</h3>
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="u1"><label for="u1"><b>Cross-device:</b> render check on mobile (360px), tablet, desktop, and a large screen. No broken layouts or overflow.</label></li>
+      <li><input type="checkbox" id="u2"><label for="u2"><b>Cross-browser:</b> Chrome, Safari, Firefox, plus iOS Safari and Android Chrome.</label></li>
+      <li><input type="checkbox" id="u3"><label for="u3"><b>Macrons:</b> "Ka kā wā", "rongoā", "Ōtepoti" render correctly in headings, body, nav, meta title, and social share preview.</label></li>
+      <li><input type="checkbox" id="u4"><label for="u4"><b>Links:</b> every internal and external link resolves. Press sources open correctly. No orphan Events or Awards links.</label></li>
+      <li><input type="checkbox" id="u5"><label for="u5"><b>Forms:</b> press / contact routes to fi@kakawa.co.nz. Newsletter opt-in fires to Klaviyo. Test a real submission.</label></li>
+      <li><input type="checkbox" id="u6"><label for="u6"><b>Content QA:</b> full-site sweep for "ceremony", "Kakāwā", stray 's on te reo words, and em dashes. Zero results is the pass.</label></li>
+      <li><input type="checkbox" id="u7"><label for="u7"><b>Meta:</b> title, description, OG image and favicon set per page. Recipe JSON-LD validates.</label></li>
+    </ul>
+
+    <h3 class="sub"><span class="cacao"></span>Framework · accessibility (WCAG 2.2 AA)</h3>
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="a1"><label for="a1">Colour contrast passes AA. Watch yellow and sky blue on ivory, these are the likely fails.</label></li>
+      <li><input type="checkbox" id="a2"><label for="a2">All images have meaningful alt text. Decorative cacao motifs are marked decorative.</label></li>
+      <li><input type="checkbox" id="a3"><label for="a3">Keyboard-only pass: every link, button and recipe card reachable and operable, focus visible.</label></li>
+      <li><input type="checkbox" id="a4"><label for="a4">Heading order is logical (one h1 per page, no skipped levels). Landmarks present.</label></li>
+      <li><input type="checkbox" id="a5"><label for="a5">Reduced-motion honoured. Text zoom to 200% does not break layout.</label></li>
+    </ul>
+
+    <div class="chips"><span class="chip">Tool · <b>axe DevTools</b></span><span class="chip">Tool · <b>WAVE</b></span><span class="chip">Tool · <b>Rich Results Test</b></span><span class="chip">Skill · Claude <b>web search</b> for current AA rules</span></div>
+    <div class="prompt"><span class="lbl">Prompt · UAT script + defect log</span><button class="copy">Copy</button>
+      <pre>Act as my QA lead. Build a UAT test script for the Ka kā wā site covering functional, content and WCAG 2.2 AA accessibility, as a table: test ID, area, steps, expected result, pass/fail, severity, owner. Include specific content checks for banned terms ("ceremony", "Kakāwā", stray 's on te reo words, em dashes) and for macron rendering in meta and share previews. Then give me a defect-log template I can paste results into and hand to a developer.</pre></div>
+
+    <div class="gate" data-gate="m6">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 06</span></div>
+      <p class="crit">Close when: functional, content and accessibility passes complete, defects logged and cleared or triaged.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m6">Website UAT passed</label>
+        <input type="text" data-name="m6" placeholder="Signed (name)"><span class="stamp" data-stamp="m6"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 7 -->
+  <section class="mod" id="m7">
+    <div class="mod-head"><span class="mod-num">07</span><h2>Performance UAT</h2></div>
+    <p class="tagline">A premium brand cannot load like a slow one. Test against Core Web Vitals and fix the usual suspects.</p>
+
+    <h3 class="sub"><span class="cacao"></span>Targets</h3>
+    <table>
+      <thead><tr><th>Metric</th><th>Target</th><th>Usual culprit</th></tr></thead>
+      <tbody>
+        <tr><td>LCP (largest paint)</td><td>&lt; 2.5s</td><td>Unoptimised hero and product imagery</td></tr>
+        <tr><td>INP (interaction)</td><td>&lt; 200ms</td><td>Heavy third-party scripts</td></tr>
+        <tr><td>CLS (layout shift)</td><td>&lt; 0.1</td><td>Images without dimensions, late web fonts</td></tr>
+        <tr><td>Lighthouse Performance</td><td>≥ 90 mobile</td><td>Everything above, compounded</td></tr>
+      </tbody>
+    </table>
+
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="pf1"><label for="pf1">Images: served as WebP/AVIF, correctly sized, lazy-loaded below the fold, width/height set to hold space.</label></li>
+      <li><input type="checkbox" id="pf2"><label for="pf2">Fonts: Archivo Black, Montserrat and Open Sans subset, preloaded, <b>font-display: swap</b>, macron glyphs confirmed present in each weight used.</label></li>
+      <li><input type="checkbox" id="pf3"><label for="pf3">Scripts: defer non-critical, audit Klaviyo / analytics / social embed weight.</label></li>
+      <li><input type="checkbox" id="pf4"><label for="pf4">Caching, compression and a CDN in front of static assets.</label></li>
+      <li><input type="checkbox" id="pf5"><label for="pf5">Re-run Lighthouse mobile + desktop after fixes. Record the before/after in Updates.</label></li>
+    </ul>
+
+    <div class="chips"><span class="chip">Tool · <b>PageSpeed Insights</b></span><span class="chip">Tool · <b>Lighthouse</b></span><span class="chip">Tool · <b>WebPageTest</b></span></div>
+    <div class="prompt"><span class="lbl">Prompt · triage a Lighthouse report</span><button class="copy">Copy</button>
+      <pre>Here is the Lighthouse report / PageSpeed output for the Ka kā wā site [paste or describe scores]. Rank the issues by impact on LCP, INP and CLS. For each, give the specific fix, who does it (design vs dev), and the expected metric gain. Flag anything that could break macron rendering or the brand fonts. End with the three fixes that will move the score most.</pre></div>
+
+    <div class="gate" data-gate="m7">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 07</span></div>
+      <p class="crit">Close when: targets met on mobile and desktop, before/after logged.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m7">Performance UAT passed</label>
+        <input type="text" data-name="m7" placeholder="Signed (name)"><span class="stamp" data-stamp="m7"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 8 -->
+  <section class="mod" id="m8">
+    <div class="mod-head"><span class="mod-num">08</span><h2>Elevations</h2></div>
+    <p class="tagline">Where to spend the design boldness. Not decoration, moves that pull the site further from indie health-store and toward premium craft. Pick one or two, do them properly.</p>
+
+    <div class="card"><h4 style="font-family:'Montserrat';font-weight:800;color:var(--blue)">1 · Foreground the self-guided ritual</h4><p style="font-size:14.5px;margin:6px 0 0">The QR-led ritual on the display box is the real differentiator, and it is the honest, grounded version of everything the old "ceremony" copy was reaching for. Give it a proper moment on the site: a short, beautifully set walkthrough of the daily ritual. This is the single strongest elevation available.</p></div>
+
+    <div class="card"><h4 style="font-family:'Montserrat';font-weight:800;color:var(--blue)">2 · Make provenance visible, not stated</h4><p style="font-size:14.5px;margin:6px 0 0">PNG, Solomon Islands and Vanuatu are the story. Treat single-origin as a design system, not a sentence: origin markers, a considered map or type treatment, flavour keyed to place. Let the Journal origin article and the product pages share that language.</p></div>
+
+    <div class="card"><h4 style="font-family:'Montserrat';font-weight:800;color:var(--blue)">3 · Let the cacao motif do structural work</h4><p style="font-size:14.5px;margin:6px 0 0">The overlapping-circle mark should be the site's connective device, section markers, dividers, hover states, not a logo that sits in the corner. One signature element, used with restraint, carried across every page.</p></div>
+
+    <div class="callout warn"><h4>Restraint check</h4><p>Chanel's rule applies. Before you call a page done, take one thing off. If the hero has a gradient, an animation, a badge and a scroll cue, it has three too many. The premium read comes from precision in type and spacing, not from more effects.</p></div>
+
+    <div class="chips"><span class="chip">Skill · <b>frontend-design</b></span><span class="chip">Skill · <b>Artifacts</b> (prototype in-chat)</span></div>
+    <div class="prompt"><span class="lbl">Prompt · elevation concepts</span><button class="copy">Copy</button>
+      <pre>Using the Ka kā wā brand system (Archivo Black / Montserrat / Open Sans; electric blue, golden yellow, cherry red, sky blue on charcoal and ivory; overlapping-circle cacao motif), propose three distinct design treatments for a "daily ritual" section that foregrounds the QR-led self-guided ritual. For each: the concept in one line, the signature move, and why it reads premium craft rather than wellness. Then build the strongest one as an HTML artifact I can react to. Keep it disciplined, one bold element only.</pre></div>
+
+    <div class="gate" data-gate="m8">
+      <div class="g-top"><span class="dot"></span><span>Sign-off · Module 08</span></div>
+      <p class="crit">Close when: at least one elevation designed, prototyped and either shipped or scheduled with Sam.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m8">Elevation chosen and actioned</label>
+        <input type="text" data-name="m8" placeholder="Signed (name)"><span class="stamp" data-stamp="m8"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 9 -->
+  <section class="mod" id="m9">
+    <div class="mod-head"><span class="mod-num">09</span><h2>Sign-off &amp; handback</h2></div>
+    <p class="tagline">Who signs what. Nothing launches until the right person has cleared their lane.</p>
+
+    <table>
+      <thead><tr><th>Lane</th><th>Owner</th><th>Signs off</th></tr></thead>
+      <tbody>
+        <tr><td>Design &amp; build</td><td><b>Uswa</b></td><td>Population, UAT, performance, elevations (Modules 00–03, 05–08)</td></tr>
+        <tr><td>Brand &amp; te reo truth</td><td><b>Fi</b></td><td>Name, Journal Articles 2 &amp; 4, all rongoā cultural content, brand voice</td></tr>
+        <tr><td>AU / commercial / compliance</td><td><b>Sam</b></td><td>Rongoā food-standards check (Module 04), any AU items, final launch approval</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub"><span class="cacao"></span>Escalation</h3>
+    <p>If a module stalls: <b>brand or te reo question → Fi</b>. <b>Compliance, AU, or "is this good enough to ship" → Sam</b>. Do not guess on the name, rongoā claims, or Fi's founder articles. Those three are hard stops.</p>
+
+    <ul class="check" data-persist>
+      <li><input type="checkbox" id="f1"><label for="f1">All module gates above are green.</label></li>
+      <li><input type="checkbox" id="f2"><label for="f2">Rongoā page cleared by Sam for food-standards compliance.</label></li>
+      <li><input type="checkbox" id="f3"><label for="f3">Fi has approved name, rongoā content, and any of Articles 2 / 4 that are shipping.</label></li>
+      <li><input type="checkbox" id="f4"><label for="f4">Update log exported and attached to the handback.</label></li>
+    </ul>
+
+    <div class="gate" data-gate="m9">
+      <div class="g-top"><span class="dot"></span><span>Final sign-off · launch approval</span></div>
+      <p class="crit">Close when: every lane cleared. This is the launch gate.</p>
+      <div class="g-row">
+        <label class="sg"><input type="checkbox" data-signoff="m9">Cleared for launch</label>
+        <input type="text" data-name="m9" placeholder="Signed (name)"><span class="stamp" data-stamp="m9"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="legend">
+      <span><span class="pill p-ready">Ready</span> populate now</span>
+      <span><span class="pill p-fiona">Needs Fi</span> hold for her read</span>
+      <span><span class="pill p-new">New page</span> build from source</span>
+      <span><span class="pill p-hold">Risk</span> compliance gate</span>
+      <span><span class="pill p-kill">Killed</span> off launch</span>
+    </div>
+    <p>Ka kā wā website build brief · prepared by Antimony Studio for Uswa · based on Fi's copy review of 25 June and her inline feedback of 7 July 2026. Your progress and update log save to this browser. Export from the Updates panel before handback.</p>
+  </div>
+
+  </main>
+</div>
+</div>
+
+<!-- Updates panel -->
+<div class="overlay" id="overlay"></div>
+<aside class="panel" id="panel" aria-label="Update log">
+  <header><h3>Update log</h3><button class="close" id="closePanel" aria-label="Close">×</button></header>
+  <div class="log" id="log"></div>
+  <div class="add">
+    <textarea id="noteInput" placeholder="What moved? e.g. Rongoā claims scrub done, sent to Sam for compliance."></textarea>
+    <div class="add-row">
+      <button class="btn" id="addNote">Add update</button>
+      <button class="btn ghost" id="exportLog">Export</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+  var KEY="kkw_brief_v1";
+  function load(){ try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}} }
+  function save(s){ try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){} }
+  var state=load();
+  state.checks=state.checks||{}; state.signoff=state.signoff||{}; state.names=state.names||{}; state.stamps=state.stamps||{}; state.updates=state.updates||[];
+
+  // ---- generic checkboxes with ids
+  document.querySelectorAll('.check input[type=checkbox]').forEach(function(cb){
+    if(state.checks[cb.id]) cb.checked=true;
+    cb.addEventListener('change',function(){ state.checks[cb.id]=cb.checked; save(state); });
+  });
+
+  // ---- sign-off gates
+  function fmt(d){ return d.toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'}); }
+  function refreshProgress(){
+    var gates=document.querySelectorAll('[data-signoff]'); var done=0;
+    gates.forEach(function(g){ if(g.checked) done++; });
+    var total=gates.length, pct=Math.round(done/total*100);
+    document.getElementById('progText').textContent=done+' / '+total+' signed';
+    document.getElementById('ringPct').textContent=pct+'%';
+    document.getElementById('ring').style.setProperty('--p',pct);
+  }
+  document.querySelectorAll('[data-signoff]').forEach(function(cb){
+    var id=cb.getAttribute('data-signoff');
+    var gate=document.querySelector('[data-gate="'+id+'"]');
+    var stamp=document.querySelector('[data-stamp="'+id+'"]');
+    var navli=document.querySelector('.rail li[data-for="'+id+'"]');
+    if(state.signoff[id]){ cb.checked=true; gate.classList.add('signed'); navli.classList.add('done'); if(state.stamps[id]) stamp.textContent='Signed '+state.stamps[id]; }
+    cb.addEventListener('change',function(){
+      state.signoff[id]=cb.checked;
+      if(cb.checked){ gate.classList.add('signed'); navli.classList.add('done'); var s=fmt(new Date()); state.stamps[id]=s; stamp.textContent='Signed '+s; }
+      else { gate.classList.remove('signed'); navli.classList.remove('done'); stamp.textContent=''; delete state.stamps[id]; }
+      save(state); refreshProgress();
+    });
+  });
+  document.querySelectorAll('[data-name]').forEach(function(inp){
+    var id=inp.getAttribute('data-name');
+    if(state.names[id]) inp.value=state.names[id];
+    inp.addEventListener('input',function(){ state.names[id]=inp.value; save(state); });
+  });
+  refreshProgress();
+
+  // ---- active nav on scroll
+  var links=document.querySelectorAll('.rail li a');
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){
+      links.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id); });
+    }});
+  },{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('section.mod').forEach(function(s){ io.observe(s); });
+
+  // ---- copy buttons
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var pre=b.parentElement.querySelector('pre'); if(!pre) return;
+      var t=pre.innerText;
+      function ok(){ var o=b.textContent; b.textContent='Copied'; setTimeout(function(){b.textContent=o;},1400); }
+      if(navigator.clipboard){ navigator.clipboard.writeText(t).then(ok,function(){}); }
+      else { var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');ok();}catch(e){} document.body.removeChild(ta); }
+    });
+  });
+
+  // ---- update log
+  var panel=document.getElementById('panel'), overlay=document.getElementById('overlay');
+  function openP(){ panel.classList.add('open'); overlay.classList.add('open'); }
+  function closeP(){ panel.classList.remove('open'); overlay.classList.remove('open'); }
+  document.getElementById('openPanel').addEventListener('click',openP);
+  document.getElementById('closePanel').addEventListener('click',closeP);
+  overlay.addEventListener('click',closeP);
+  function renderLog(){
+    var l=document.getElementById('log');
+    if(!state.updates.length){ l.innerHTML='<p style="color:var(--ink-soft);font-size:13.5px">No updates yet. Log anything that moves so the handback writes itself.</p>'; return; }
+    l.innerHTML=state.updates.map(function(u){ return '<div class="entry"><time>'+u.date+'</time>'+u.text.replace(/</g,'&lt;')+'</div>'; }).join('');
+  }
+  document.getElementById('addNote').addEventListener('click',function(){
+    var ta=document.getElementById('noteInput'); var v=ta.value.trim(); if(!v) return;
+    state.updates.unshift({date:fmt(new Date()),text:v}); save(state); ta.value=''; renderLog();
+  });
+  document.getElementById('exportLog').addEventListener('click',function(){
+    var lines=['Ka ka wa build brief update log',''];
+    state.updates.forEach(function(u){ lines.push(u.date+' :: '+u.text); });
+    var blob=new Blob([lines.join('\n')],{type:'text/plain'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='kakawa-update-log.txt'; a.click();
+  });
+  renderLog();
+})();
+</script>
+</body>
+</html>
